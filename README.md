@@ -1,6 +1,6 @@
 # Clinic Patient Demo
 
-A Java Swing desktop application built as a portfolio project to demonstrate core Java engineering practices without frameworks.
+A Java Swing desktop application built as a portfolio project to demonstrate core Java engineering practices without frameworks. Built over one weekend as interview preparation.
 
 ## What it demonstrates
 
@@ -11,6 +11,7 @@ A Java Swing desktop application built as a portfolio project to demonstrate cor
 - **Java Swing UI** — `JTabbedPane`, `JTable`, `GridBagLayout`, `BorderLayout`
 - **Input validation** — Patient ID (6-digit numeric), name fields, optional date format
 - **Composition Root pattern** — all dependencies wired in `Main`, injected via constructors
+- **Internationalisation (i18n)** — English/Greek language toggle using `ResourceBundle`, switching all UI labels live
 
 ## Tech stack
 
