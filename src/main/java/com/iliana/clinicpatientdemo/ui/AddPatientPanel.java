@@ -4,6 +4,7 @@ import com.iliana.clinicpatientdemo.exception.DuplicatePatientException;
 import com.iliana.clinicpatientdemo.exception.ValidationException;
 import com.iliana.clinicpatientdemo.model.Patient;
 import com.iliana.clinicpatientdemo.service.PatientService;
+import com.iliana.clinicpatientdemo.util.LanguageManager;
 
 import javax.swing.*;
 import java.awt.*;
@@ -19,6 +20,13 @@ public class AddPatientPanel extends JPanel {
     private JTextField lastScanDateField;
     private JLabel feedbackLabel;
 
+    // labels we need to update on language change
+    private JLabel patientIdLabel;
+    private JLabel firstNameLabel;
+    private JLabel lastNameLabel;
+    private JLabel lastScanDateLabel;
+    private JButton saveButton;
+
     public AddPatientPanel(PatientService patientService, PatientListPanel patientListPanel) {
         this.patientService = patientService;
         this.patientListPanel = patientListPanel;
@@ -28,7 +36,7 @@ public class AddPatientPanel extends JPanel {
     private void initialiseUI() {
         setLayout(new BorderLayout());
 
-        // --- FORM PANEL in the centre ---
+        // --- FORM PANEL ---
         JPanel formPanel = new JPanel(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(8, 8, 8, 8);
@@ -36,57 +44,57 @@ public class AddPatientPanel extends JPanel {
 
         // Patient ID row
         gbc.gridx = 0; gbc.gridy = 0;
-        formPanel.add(new JLabel("Patient ID (6 digits):"), gbc);
+        patientIdLabel = new JLabel(LanguageManager.get("field.patientId"));
+        formPanel.add(patientIdLabel, gbc);
         gbc.gridx = 1;
         patientIdField = new JTextField(20);
         formPanel.add(patientIdField, gbc);
 
         // First Name row
         gbc.gridx = 0; gbc.gridy = 1;
-        formPanel.add(new JLabel("First Name:"), gbc);
+        firstNameLabel = new JLabel(LanguageManager.get("field.firstName"));
+        formPanel.add(firstNameLabel, gbc);
         gbc.gridx = 1;
         firstNameField = new JTextField(20);
         formPanel.add(firstNameField, gbc);
 
         // Last Name row
         gbc.gridx = 0; gbc.gridy = 2;
-        formPanel.add(new JLabel("Last Name:"), gbc);
+        lastNameLabel = new JLabel(LanguageManager.get("field.lastName"));
+        formPanel.add(lastNameLabel, gbc);
         gbc.gridx = 1;
         lastNameField = new JTextField(20);
         formPanel.add(lastNameField, gbc);
 
         // Last Scan Date row
         gbc.gridx = 0; gbc.gridy = 3;
-        formPanel.add(new JLabel("Last Scan Date (YYYY-MM-DD, optional):"), gbc);
+        lastScanDateLabel = new JLabel(LanguageManager.get("field.lastScanDate"));
+        formPanel.add(lastScanDateLabel, gbc);
         gbc.gridx = 1;
         lastScanDateField = new JTextField(20);
         formPanel.add(lastScanDateField, gbc);
 
         add(formPanel, BorderLayout.CENTER);
 
-        // --- BOTTOM PANEL - button + feedback ---
+        // --- BOTTOM PANEL ---
         JPanel bottomPanel = new JPanel(new BorderLayout());
 
-        // feedback label - shows success or error messages
         feedbackLabel = new JLabel(" ");
         feedbackLabel.setHorizontalAlignment(SwingConstants.CENTER);
         feedbackLabel.setFont(feedbackLabel.getFont().deriveFont(Font.BOLD));
         bottomPanel.add(feedbackLabel, BorderLayout.CENTER);
 
-        // save button
-        JButton saveButton = new JButton("Save Patient");
+        saveButton = new JButton(LanguageManager.get("button.save"));
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         buttonPanel.add(saveButton);
         bottomPanel.add(buttonPanel, BorderLayout.SOUTH);
 
         add(bottomPanel, BorderLayout.SOUTH);
 
-        // --- WIRE UP SAVE BUTTON ---
         saveButton.addActionListener(e -> savePatient());
     }
 
     private void savePatient() {
-        // read values from fields
         String patientId = patientIdField.getText().trim();
         String firstName = firstNameField.getText().trim();
         String lastName = lastNameField.getText().trim();
@@ -95,29 +103,19 @@ public class AddPatientPanel extends JPanel {
         Patient patient = new Patient(0, patientId, firstName, lastName, lastScanDate);
 
         try {
-            // validate first - service throws if anything is wrong
-            patientService.validatePatient(patient);
-
-            // persist to database
             patientService.addPatient(patient);
 
-            // show success feedback
             feedbackLabel.setForeground(new Color(0, 128, 0));
-            feedbackLabel.setText("Patient " + patientId + " saved successfully!");
+            feedbackLabel.setText("✓ " + patientId + " saved successfully!");
 
-            // clear the form
             clearForm();
-
-            // refresh the patient list tab automatically
             patientListPanel.loadPatients();
 
         } catch (ValidationException e) {
-            // show validation error in red
             feedbackLabel.setForeground(Color.RED);
             feedbackLabel.setText(e.getMessage());
 
         } catch (DuplicatePatientException e) {
-            // show duplicate error in red
             feedbackLabel.setForeground(Color.RED);
             feedbackLabel.setText("Patient ID " + patientId + " already exists.");
         }
@@ -128,5 +126,15 @@ public class AddPatientPanel extends JPanel {
         firstNameField.setText("");
         lastNameField.setText("");
         lastScanDateField.setText("");
+    }
+
+    // called by MainWindow when language is toggled
+    public void refreshLanguage() {
+        patientIdLabel.setText(LanguageManager.get("field.patientId"));
+        firstNameLabel.setText(LanguageManager.get("field.firstName"));
+        lastNameLabel.setText(LanguageManager.get("field.lastName"));
+        lastScanDateLabel.setText(LanguageManager.get("field.lastScanDate"));
+        saveButton.setText(LanguageManager.get("button.save"));
+        feedbackLabel.setText(" "); // clear feedback on language change
     }
 }

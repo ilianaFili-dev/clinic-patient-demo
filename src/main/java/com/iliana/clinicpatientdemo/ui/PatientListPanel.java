@@ -2,6 +2,7 @@ package com.iliana.clinicpatientdemo.ui;
 
 import com.iliana.clinicpatientdemo.model.Patient;
 import com.iliana.clinicpatientdemo.service.PatientService;
+import com.iliana.clinicpatientdemo.util.LanguageManager;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -14,17 +15,24 @@ public class PatientListPanel extends JPanel {
     private final DefaultTableModel tableModel;
     private final JTable patientTable;
 
+    // keep references to components we need to update on language change
+    private JLabel searchLabel;
+    private JTextField searchField;
+    private JButton searchButton;
+    private JButton showAllButton;
+    private JButton refreshButton;
+
     public PatientListPanel(PatientService patientService) {
         this.patientService = patientService;
 
         setLayout(new BorderLayout());
 
-        // --- SEARCH BAR at the top ---
+        // --- SEARCH BAR ---
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JLabel searchLabel = new JLabel("Search by Patient ID:");
-        JTextField searchField = new JTextField(15);
-        JButton searchButton = new JButton("Search");
-        JButton showAllButton = new JButton("Show All");
+        searchLabel = new JLabel(LanguageManager.get("search.label"));
+        searchField = new JTextField(15);
+        searchButton = new JButton(LanguageManager.get("search.button"));
+        showAllButton = new JButton(LanguageManager.get("search.showAll"));
 
         searchPanel.add(searchLabel);
         searchPanel.add(searchField);
@@ -32,12 +40,12 @@ public class PatientListPanel extends JPanel {
         searchPanel.add(showAllButton);
         add(searchPanel, BorderLayout.NORTH);
 
-        // --- TABLE in the centre ---
+        // --- TABLE ---
         String[] columns = {"ID", "Patient ID", "First Name", "Last Name", "Last Scan Date"};
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false; // make table read-only
+                return false;
             }
         };
 
@@ -48,17 +56,15 @@ public class PatientListPanel extends JPanel {
         JScrollPane scrollPane = new JScrollPane(patientTable);
         add(scrollPane, BorderLayout.CENTER);
 
-        // --- BUTTON PANEL at the bottom ---
+        // --- BUTTON PANEL ---
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton refreshButton = new JButton("Refresh");
+        refreshButton = new JButton(LanguageManager.get("button.refresh"));
         buttonPanel.add(refreshButton);
         add(buttonPanel, BorderLayout.SOUTH);
 
         // --- WIRE UP BUTTONS ---
         refreshButton.addActionListener(e -> loadPatients());
-
         showAllButton.addActionListener(e -> loadPatients());
-
         searchButton.addActionListener(e -> {
             String searchTerm = searchField.getText().trim();
             if (searchTerm.isBlank()) {
@@ -68,13 +74,11 @@ public class PatientListPanel extends JPanel {
             filterPatients(searchTerm);
         });
 
-        // load patients when panel is first created
         loadPatients();
     }
 
-    // loads all patients from db into the table
     public void loadPatients() {
-        tableModel.setRowCount(0); // clear existing rows
+        tableModel.setRowCount(0);
         List<Patient> patients = patientService.getAllPatients();
         for (Patient p : patients) {
             tableModel.addRow(new Object[]{
@@ -87,7 +91,6 @@ public class PatientListPanel extends JPanel {
         }
     }
 
-    // filters patients by patient ID
     private void filterPatients(String searchTerm) {
         tableModel.setRowCount(0);
         List<Patient> patients = patientService.getAllPatients();
@@ -102,5 +105,13 @@ public class PatientListPanel extends JPanel {
                 });
             }
         }
+    }
+
+    // called by MainWindow when language is toggled
+    public void refreshLanguage() {
+        searchLabel.setText(LanguageManager.get("search.label"));
+        searchButton.setText(LanguageManager.get("search.button"));
+        showAllButton.setText(LanguageManager.get("search.showAll"));
+        refreshButton.setText(LanguageManager.get("button.refresh"));
     }
 }
