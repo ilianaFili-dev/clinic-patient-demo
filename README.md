@@ -31,6 +31,7 @@ src/
 │   ├── service/        PatientService (validation + business logic)
 │   ├── exception/      ValidationException, DuplicatePatientException
 │   ├── ui/             MainWindow, PatientListPanel, AddPatientPanel
+│   ├── util/           LanguageManager (i18n)
 │   └── Main.java       Composition root - entry point
 └── test/java/com/iliana/clinicpatientdemo/
     └── service/        PatientServiceTest (11 tests)
